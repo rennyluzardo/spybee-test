@@ -1,0 +1,41 @@
+// Colors
+$primary: #2563EB;
+$primary-dark: #1D4ED8;
+$primary-light: #DBEAFE;
+$secondary: #64748B;
+$success: #22C55E;
+$warning: #F59E0B;
+$danger: #EF4444;
+
+$bg-main: #F8FAFC;
+$bg-card: #FFFFFF;
+$bg-sidebar: #0F172A;
+
+$text-primary: #0F172A;
+$text-secondary: #64748B;
+$text-light: #94A3B8;
+$text-on-dark: #F8FAFC;
+
+$border: #E2E8F0;
+$border-light: #F1F5F9;
+
+// Shadows
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+$shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+
+// Layout
+$sidebar-width: 260px;
+$header-height: 64px;
+$max-content-width: 1400px;
+$border-radius: 12px;
+$border-radius-sm: 8px;
+$border-radius-xs: 6px;
+
+// Transitions
+$transition-fast: 150ms ease;
+$transition-normal: 250ms ease;
+
+// Font
+$font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
