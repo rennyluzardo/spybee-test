@@ -73,10 +73,6 @@ export default function IncidentDetail({ incident, onClose }: IncidentDetailProp
               <span>{incident.project.name}</span>
             </div>
             <div className="detail-meta-item">
-              <label>Aprobación</label>
-              <span>{incident.approval ? 'Aprobada' : 'Pendiente'}</span>
-            </div>
-            <div className="detail-meta-item">
               <label>Creada</label>
               <span>{formattedDate(incident.createdAt)}</span>
             </div>
@@ -122,6 +118,29 @@ export default function IncidentDetail({ incident, onClose }: IncidentDetailProp
                     style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover' }}
                   />
                   <span style={{ fontSize: '0.8125rem' }}>{assignee.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Observers */}
+        {incident.observers.length > 0 && (
+          <div className="detail-section">
+            <div className="detail-section-title">Observadores ({incident.observers.length})</div>
+            <div className="detail-avatars">
+              {incident.observers.map((observer) => (
+                <div
+                  key={observer.id}
+                  title={observer.name}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+                >
+                  <img
+                    src={observer.avatarUrl}
+                    alt={observer.name}
+                    style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover' }}
+                  />
+                  <span style={{ fontSize: '0.8125rem' }}>{observer.name}</span>
                 </div>
               ))}
             </div>

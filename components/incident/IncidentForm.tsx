@@ -356,6 +356,9 @@ export default function IncidentForm({ position, onClose, embedded = false }: In
 
   // Media
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [mediaTab, setMediaTab] = useState<'media' | 'docs'>('media');
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -385,11 +388,43 @@ export default function IncidentForm({ position, onClose, embedded = false }: In
   }, []);
 
   // ── File handling ───────────────────────────────────────────────────────
+  const isMediaFile = (file: File) =>
+    file.type.startsWith('image/') || file.type.startsWith('video/');
+
+  const addFiles = useCallback((files: FileList | File[]) => {
+    const incoming = Array.from(files);
+    if (!incoming.length) return;
+    setSelectedFiles((prev) => {
+      const existing = new Set(prev.map((f) => `${f.name}_${f.size}`));
+      const deduped = incoming.filter((f) => !existing.has(`${f.name}_${f.size}`));
+      return [...prev, ...deduped];
+    });
+  }, []);
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      setSelectedFiles(Array.from(e.target.files));
+      addFiles(e.target.files);
+      e.target.value = '';
     }
   };
+
+  const removeFile = (file: File) => {
+    setSelectedFiles((prev) => prev.filter((f) => f !== file));
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files) addFiles(e.dataTransfer.files);
+  };
+
+  const mediaFiles = selectedFiles.filter(isMediaFile);
+  const docFiles = selectedFiles.filter((f) => !isMediaFile(f));
+  const tabFiles = mediaTab === 'media' ? mediaFiles : docFiles;
+  const formatBytes = (size: number) =>
+    size < 1024 * 1024
+      ? `${(size / 1024).toFixed(1)} KB`
+      : `${(size / (1024 * 1024)).toFixed(1)} MB`;
 
   // ── Submit ──────────────────────────────────────────────────────────────
   const handleSubmit = async (e: React.FormEvent) => {
@@ -440,7 +475,7 @@ export default function IncidentForm({ position, onClose, embedded = false }: In
       return;
     }
     if (!coordinates) {
-      setError('Debes seleccionar una ubicación en el mapa o usar el botón GPS.');
+      setError('Debes seleccionar una ubicación en el mapa o usar el botón Mi Ubicación.');
       setErrorField('location');
       requestAnimationFrame(() => {
         locationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -456,8 +491,12 @@ export default function IncidentForm({ position, onClose, embedded = false }: In
     const media = selectedFiles.map((f) => ({
       id: `media_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       name: f.name,
-      type: (f.type.startsWith('video') ? 'video' : 'image') as 'image' | 'video',
-      format: f.name.split('.').pop() || 'png',
+      type: (f.type.startsWith('video')
+        ? 'video'
+        : f.type.startsWith('image')
+          ? 'image'
+          : 'document') as 'image' | 'video' | 'document',
+      format: f.name.split('.').pop() || '',
       size: f.size,
       status: 'uploaded',
       url: URL.createObjectURL(f),
@@ -684,7 +723,7 @@ export default function IncidentForm({ position, onClose, embedded = false }: In
             <SectionTitle title="Ubicación" />
 
             <div className="form-group" ref={locationRef}>
-              <label>Ubicación</label>
+              <label>Detalles de localización</label>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <input
                   className="form-input"
@@ -709,7 +748,7 @@ export default function IncidentForm({ position, onClose, embedded = false }: In
                       <circle cx="12" cy="10" r="3" />
                     </svg>
                   )}
-                  GPS
+                  Mi Ubicación
                 </button>
               </div>
 
@@ -750,13 +789,13 @@ export default function IncidentForm({ position, onClose, embedded = false }: In
                     fontWeight: errorField === 'location' ? 600 : 400,
                   }}
                 >
-                  Haz clic en el mapa para seleccionar la ubicación o usa el botón GPS
+                  Haz clic en el mapa para seleccionar la ubicación o usa el botón Mi Ubicación
                 </p>
               )}
             </div>
 
-            {/* ── Fecha de vencimiento ─────────────────────────────── */}
-            <SectionTitle title="Fecha de vencimiento" />
+            {/* ── Vencimiento ──────────────────────────────────────── */}
+            <SectionTitle title="Vencimiento" />
 
             <div className="form-group" ref={dueDateRef}>
               <label htmlFor="dueDate">Fecha de vencimiento *</label>
@@ -779,23 +818,101 @@ export default function IncidentForm({ position, onClose, embedded = false }: In
             <SectionTitle title="Evidencia" />
 
             <div className="form-group">
-              <label htmlFor="media">Archivos adjuntos (opcional)</label>
-              <input
-                id="media"
-                type="file"
-                multiple
-                accept="image/*,video/*"
-                onChange={handleFileChange}
-                style={{ width: '100%', padding: '8px 0', fontSize: '0.875rem' }}
-              />
-              {selectedFiles.length > 0 && (
-                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#64748B' }}>
-                  {selectedFiles.map((f, i) => (
-                    <div key={i}>
-                      📎 {f.name} &nbsp;{(f.size / 1024).toFixed(1)} KB
-                    </div>
+              <label>Archivos adjuntos (opcional)</label>
+
+              {/* Dropzone */}
+              <div
+                className={`dropzone ${isDragging ? 'dropzone--active' : ''}`}
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                onDragLeave={(e) => { e.preventDefault(); setIsDragging(false); }}
+                onDrop={handleDrop}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInputRef.current?.click(); } }}
+              >
+                <svg className="dropzone__icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <p className="dropzone__text">
+                  <strong>Arrastra archivos aquí</strong> o haz clic para buscarlos
+                </p>
+                <p className="dropzone__hint">
+                  {mediaTab === 'media'
+                    ? 'Imágenes y vídeos (JPG, PNG, MP4…)'
+                    : 'Documentos (PDF, DOC, XLS…)'}
+                </p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept={mediaTab === 'media' ? 'image/*,video/*' : '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv'}
+                  onChange={handleFileChange}
+                  style={{ display: 'none' }}
+                />
+              </div>
+
+              {/* Tabs */}
+              <div className="filetabs">
+                <button
+                  type="button"
+                  className={`filetabs__tab ${mediaTab === 'media' ? 'filetabs__tab--active' : ''}`}
+                  onClick={() => setMediaTab('media')}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="M21 15l-5-5L5 21" />
+                  </svg>
+                  Imágenes y vídeos
+                  {mediaFiles.length > 0 && <span className="filetabs__count">{mediaFiles.length}</span>}
+                </button>
+                <button
+                  type="button"
+                  className={`filetabs__tab ${mediaTab === 'docs' ? 'filetabs__tab--active' : ''}`}
+                  onClick={() => setMediaTab('docs')}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="9" y1="13" x2="15" y2="13" />
+                    <line x1="9" y1="17" x2="15" y2="17" />
+                  </svg>
+                  Documentos
+                  {docFiles.length > 0 && <span className="filetabs__count">{docFiles.length}</span>}
+                </button>
+              </div>
+
+              {/* File list for active tab */}
+              {tabFiles.length > 0 ? (
+                <ul className="filelist">
+                  {tabFiles.map((f, i) => (
+                    <li key={`${f.name}_${f.size}_${i}`} className="filelist__item">
+                      <span className="filelist__icon">{isMediaFile(f) ? (f.type.startsWith('video') ? '🎬' : '🖼️') : '📄'}</span>
+                      <span className="filelist__name" title={f.name}>{f.name}</span>
+                      <span className="filelist__size">{formatBytes(f.size)}</span>
+                      <button
+                        type="button"
+                        className="filelist__remove"
+                        onClick={(e) => { e.stopPropagation(); removeFile(f); }}
+                        aria-label={`Quitar ${f.name}`}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                          <line x1="18" y1="6" x2="6" y2="18" />
+                          <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
+              ) : (
+                <p className="filelist__empty">
+                  {mediaTab === 'media'
+                    ? 'No hay imágenes ni vídeos adjuntos.'
+                    : 'No hay documentos adjuntos.'}
+                </p>
               )}
             </div>
           </div>

@@ -151,6 +151,11 @@ input, textarea, select {
     font-size: 0.7rem;
     font-weight: 600;
   }
+
+  &--logout {
+    width: 100%;
+    margin-top: 8px;
+  }
 }
 
 .sidebar-footer {
@@ -417,6 +422,167 @@ input, textarea, select {
   40% { transform: translateX(5px); }
   60% { transform: translateX(-3px); }
   80% { transform: translateX(3px); }
+}
+
+// ==========================================
+// FILE UPLOAD (tabs + dropzone + list)
+// ==========================================
+.filetabs {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0;
+
+  &__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid $border;
+    border-radius: $border-radius-sm;
+    background: $bg-card;
+    color: $text-secondary;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    &:hover {
+      border-color: $primary;
+      color: $primary;
+    }
+
+    &--active {
+      border-color: $primary;
+      background: rgba($primary, 0.08);
+      color: $primary;
+      font-weight: 600;
+    }
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: $primary;
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 24px 16px;
+  border: 2px dashed $border;
+  border-radius: $border-radius-sm;
+  background: $bg-main;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color $transition-fast, background $transition-fast;
+
+  &:hover {
+    border-color: $primary;
+    background: rgba($primary, 0.04);
+  }
+
+  &--active {
+    border-color: $primary;
+    background: rgba($primary, 0.08);
+  }
+
+  &__icon {
+    color: $primary;
+    margin-bottom: 4px;
+  }
+
+  &__text {
+    font-size: 0.8125rem;
+    color: $text-secondary;
+
+    strong {
+      color: $text-primary;
+      font-weight: 600;
+    }
+  }
+
+  &__hint {
+    font-size: 0.7rem;
+    color: $text-light;
+  }
+}
+
+.filelist {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid $border;
+    border-radius: $border-radius-sm;
+    background: $bg-card;
+    font-size: 0.8125rem;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: $text-primary;
+  }
+
+  &__size {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    color: $text-light;
+  }
+
+  &__remove {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: $border-radius-sm;
+    background: transparent;
+    color: $text-light;
+    cursor: pointer;
+    transition: all $transition-fast;
+
+    &:hover {
+      background: #FEF2F2;
+      color: $danger;
+    }
+  }
+
+  &__empty {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    color: $text-light;
+    text-align: center;
+  }
 }
 
 // ==========================================

@@ -70,12 +70,11 @@ export default function Sidebar({
             )}
           </div>
           <button
-            className="nav-item"
+            className="nav-item nav-item--logout"
             onClick={() => {
               logout();
               router.push('/login');
             }}
-            style={{ marginTop: 8 }}
           >
             <span className="nav-icon">
               <LogoutIcon />
